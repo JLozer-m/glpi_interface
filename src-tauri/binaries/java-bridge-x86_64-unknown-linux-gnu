@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# Ce script est un wrapper pour exécuter ta logique Java depuis Tauri
+# Il doit être nommé java-bridge-x86_64-unknown-linux-gnu pour être reconnu
+
+# Chemin vers tes fichiers compilés (on suppose qu'ils sont dans src-java pour le moment)
+# À terme, on pourra pointer vers un dossier spécifique de build
+CLASSPATH="./src-java"
+
+# Lancer la classe principale avec tous les arguments passés au script
+java -cp "$CLASSPATH" com.glpi.bridge.Main "$@"

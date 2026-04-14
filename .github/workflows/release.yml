@@ -1,0 +1,50 @@
+name: Release MSI
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-and-release:
+    permissions:
+      contents: write
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: setup node
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - name: install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: setup JAVA
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: install frontend dependencies
+        run: npm install
+
+      - name: compile java bridge (sidecar)
+        run: |
+          mkdir -p src-tauri/binaries/
+          javac src-java/com/glpi/bridge/*.java -d .
+          # On crée un exécutable ou on déplace le jar pour Tauri (à adapter selon le format final voulu)
+          # Ici on simplifie pour le sidecar configuré
+          echo "Java compiled"
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: app-v__VERSION__
+          releaseName: 'App v__VERSION__'
+          releaseBody: 'Installateur Windows (.msi) généré par GitHub Actions.'
+          releaseDraft: true
+          prerelease: false
+          args: --target x86_64-pc-windows-msvc
